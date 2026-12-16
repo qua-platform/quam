@@ -8,6 +8,7 @@ simulator connection is required. This catches drift between quam's output
 and what the installed qm-qua actually accepts.
 """
 
+import pytest
 from qm import QuantumMachinesManager
 from qm.program._qua_config_schema import load_config
 
@@ -109,6 +110,44 @@ def test_opx_plus_in_out_single_channel_config_is_valid():
     machine.channels["readout"] = InOutSingleChannel(
         opx_output=OPXPlusAnalogOutputPort("con1", 1),
         opx_input=OPXPlusAnalogInputPort("con1", 1),
+        time_of_flight=280,
+        operations={"const": SquarePulse(length=1000, amplitude=0.1)},
+    )
+    _validate_config(machine)
+
+
+def _requires_lf_ln08():
+    from qm.api.models.capabilities import QopCaps
+
+    if not hasattr(QopCaps, "lf_ln08_fem"):
+        pytest.skip("installed qm-qua has no LF-LN08 support (needs qm-qua >= 1.5.0)")
+
+
+def test_lf_ln08_fem_single_channel_config_is_valid():
+    _requires_lf_ln08()
+    from quam.components.ports import LFLN08FEMAnalogOutputPort
+
+    machine = BasicFEMQuam()
+    machine.channels["flux"] = SingleChannel(
+        opx_output=LFLN08FEMAnalogOutputPort(
+            "con1", 5, 1, offset=0.9, exponential_filter=[(0.1, 200.0)]
+        ),
+        operations={"const": SquarePulse(length=1000, amplitude=0.9)},
+    )
+    _validate_config(machine)
+
+
+def test_lf_ln08_fem_in_out_single_channel_config_is_valid():
+    _requires_lf_ln08()
+    from quam.components.ports import (
+        LFLN08FEMAnalogInputPort,
+        LFLN08FEMAnalogOutputPort,
+    )
+
+    machine = BasicFEMQuam()
+    machine.channels["readout"] = InOutSingleChannel(
+        opx_output=LFLN08FEMAnalogOutputPort("con1", 5, 1),
+        opx_input=LFLN08FEMAnalogInputPort("con1", 5, 1),
         time_of_flight=280,
         operations={"const": SquarePulse(length=1000, amplitude=0.1)},
     )

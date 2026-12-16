@@ -8,6 +8,7 @@ __all__ = [
     "LFAnalogInputPort",
     "OPXPlusAnalogInputPort",
     "LFFEMAnalogInputPort",
+    "LFLN08FEMAnalogInputPort",
     "MWFEMAnalogInputPort",
 ]
 
@@ -44,6 +45,17 @@ class LFFEMAnalogInputPort(LFAnalogInputPort, FEMPort):
         port_properties = super().get_port_properties()
         port_properties["sampling_rate"] = self.sampling_rate
         return port_properties
+
+
+@quam_dataclass
+class LFLN08FEMAnalogInputPort(LFFEMAnalogInputPort):
+    """Analog input port of an OPX1000 LF-FEM+ LN08 (FEM type ``"LF-LN08"``).
+
+    Configured exactly like an LF-FEM analog input; only the FEM type differs.
+    Requires QOP >= 3.9 and qm-qua >= 1.5.0.
+    """
+
+    fem_type: ClassVar[str] = "LF-LN08"
 
 
 @quam_dataclass

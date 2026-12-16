@@ -2,6 +2,7 @@
 
 ### Added
 
+- Added `LFLN08FEMAnalogOutputPort` and `LFLN08FEMAnalogInputPort` for the OPX1000 LF-FEM+ LN08 module (FEM type `"LF-LN08"`, QOP >= 3.9, qm-qua >= 1.5.0). They are configured like the LF-FEM ports, except that the output port never emits `output_mode` (the LF-LN08 has a single fixed output mode and qm-qua rejects the field).
 - Added `tests/components/ports/test_fem_qm_qua_schema_validation.py`, a test suite that validates generated configs (LF-FEM, MW-FEM, OPX+, IQ channels, digital outputs) against `qm-qua`'s real config schema via `QuantumMachinesManager.set_capabilities_offline()`, with no QOP server or simulator connection required.
 - Added `mypy` type checking and a `poethepoet` task runner to the dev workflow: `poe format` / `poe check-format` (black), `poe lint` (flake8), `poe typecheck` (mypy), `poe test` (pytest), and a combined `poe check` that runs them all.
 

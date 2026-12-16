@@ -8,6 +8,7 @@ __all__ = [
     "LFAnalogOutputPort",
     "OPXPlusAnalogOutputPort",
     "LFFEMAnalogOutputPort",
+    "LFLN08FEMAnalogOutputPort",
     "MWFEMAnalogOutputPort",
 ]
 
@@ -91,6 +92,33 @@ class LFFEMAnalogOutputPort(LFAnalogOutputPort, FEMPort):
         if self.sampling_rate == 1e9:
             port_properties["upsampling_mode"] = self.upsampling_mode
         port_properties["output_mode"] = self.output_mode
+        return port_properties
+
+
+@quam_dataclass
+class LFLN08FEMAnalogOutputPort(LFFEMAnalogOutputPort):
+    """Analog output port of an OPX1000 LF-FEM+ LN08 (FEM type ``"LF-LN08"``).
+
+    Configured like an LF-FEM analog output, except that the LF-LN08 has a single,
+    fixed output mode: ``output_mode`` is not part of its QUA config, and setting it
+    raises a config error. The ``output_mode`` field is therefore not sent to the
+    config and must stay at its default. DC offsets and waveform samples are in volts
+    within [-1, 1) (2 Vpp into 50 Ohm).
+
+    Requires QOP >= 3.9 and qm-qua >= 1.5.0.
+    """
+
+    fem_type: ClassVar[str] = "LF-LN08"
+
+    def get_port_properties(self) -> Dict[str, Any]:
+        if self.output_mode != "direct":
+            raise ValueError(
+                f"LFLN08FEMAnalogOutputPort {self.port_tuple}: the LF-LN08 has a "
+                "single fixed output mode, 'output_mode' cannot be set "
+                f"(got '{self.output_mode}')"
+            )
+        port_properties = super().get_port_properties()
+        port_properties.pop("output_mode", None)
         return port_properties
 
 
