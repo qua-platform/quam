@@ -58,11 +58,10 @@ For more advanced port management, including port containers, port references, a
 For advanced control over port properties, define ports explicitly and reference them from channels:
 
 ```python
-from quam.components import BasicQuam, SingleChannel
-from quam.components.ports import FEMPortsContainer
+from quam.components import BasicFEMQuam, SingleChannel
 
 # Create QUAM instance with port container
-machine = BasicQuam(ports=FEMPortsContainer())
+machine = BasicFEMQuam()
 
 # Define port with its properties
 port = machine.ports.get_analog_output(
@@ -449,11 +448,10 @@ IQ_channel = IQChannel(opx_output_I=port_I, opx_output_Q=port_Q)
 For complex systems with many ports, use a port container for centralized management:
 
 ```python
-from quam.components import BasicQuam
-from quam.components.ports import FEMPortsContainer
+from quam.components import BasicFEMQuam, SingleChannel
 
 # Set up port container
-machine = BasicQuam(ports=FEMPortsContainer())
+machine = BasicFEMQuam()
 
 # Create ports with properties
 output_port = machine.ports.get_analog_output(
