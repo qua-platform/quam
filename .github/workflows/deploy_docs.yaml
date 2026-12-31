@@ -25,6 +25,7 @@ jobs:
           path: .cache
           restore-keys: |
             mkdocs-material-
-      - run: pip install mkdocs-material 
+      # pymdown-extensions 12 breaks mkdocstrings (Highlight.__init__() missing 'md')
+      - run: pip install mkdocs-material "pymdown-extensions<12"
       - run: pip install .[docs]
       - run: mkdocs gh-deploy --force
